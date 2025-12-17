@@ -1,0 +1,8 @@
+{
+  "label": "Capstone: Autonomous Humanoid Robot",
+  "position": 5,
+  "link": {
+    "type": "generated-index",
+    "description": "Integrate all concepts from the four modules to build an autonomous humanoid robot that incorporates voice, vision, planning, and motion capabilities."
+  }
+}

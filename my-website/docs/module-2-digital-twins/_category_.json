@@ -1,0 +1,8 @@
+{
+  "label": "Module 2: Digital Twins – Gazebo & Unity",
+  "position": 2,
+  "link": {
+    "type": "generated-index",
+    "description": "Understand digital twin technologies using both Gazebo and Unity simulation platforms to create and control robot simulations in virtual environments."
+  }
+}

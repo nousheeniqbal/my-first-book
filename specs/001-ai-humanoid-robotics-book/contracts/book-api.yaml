@@ -1,0 +1,253 @@
+openapi: 3.0.0
+info:
+  title: Physical AI & Humanoid Robotics Book API
+  description: API for interactive components of the Physical AI & Humanoid Robotics educational book
+  version: 1.0.0
+servers:
+  - url: https://api.physical-ai-book.com/v1
+    description: Production server
+  - url: https://staging-api.physical-ai-book.com/v1
+    description: Staging server
+
+paths:
+  /modules:
+    get:
+      summary: List all book modules
+      description: Retrieve a list of all available modules in the book
+      responses:
+        '200':
+          description: List of modules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Module'
+
+  /modules/{moduleId}:
+    get:
+      summary: Get module details
+      description: Retrieve detailed information about a specific module
+      parameters:
+        - name: moduleId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the module to retrieve
+      responses:
+        '200':
+          description: Module details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Module'
+        '404':
+          description: Module not found
+
+  /modules/{moduleId}/chapters:
+    get:
+      summary: List chapters in a module
+      description: Retrieve all chapters within a specific module
+      parameters:
+        - name: moduleId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the module
+      responses:
+        '200':
+          description: List of chapters in the module
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Chapter'
+
+  /chapters/{chapterId}/labs:
+    get:
+      summary: Get lab exercises for a chapter
+      description: Retrieve all lab exercises for a specific chapter
+      parameters:
+        - name: chapterId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the chapter
+      responses:
+        '200':
+          description: List of lab exercises
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LabExercise'
+
+  /simulations/{simulationId}/run:
+    post:
+      summary: Run a simulation
+      description: Execute a simulation in the specified environment
+      parameters:
+        - name: simulationId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the simulation to run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulationRunRequest'
+      responses:
+        '200':
+          description: Simulation executed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimulationRunResponse'
+        '400':
+          description: Invalid simulation parameters
+        '500':
+          description: Simulation execution failed
+
+components:
+  schemas:
+    Module:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - duration
+        - chapters
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the module
+        title:
+          type: string
+          description: Title of the module
+        description:
+          type: string
+          description: Description of the module
+        duration:
+          type: integer
+          description: Estimated duration in weeks
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/Chapter'
+        learning_outcomes:
+          type: array
+          items:
+            type: string
+          description: Learning outcomes for the module
+
+    Chapter:
+      type: object
+      required:
+        - id
+        - title
+        - module_id
+        - content
+        - lab_exercises
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the chapter
+        title:
+          type: string
+          description: Title of the chapter
+        module_id:
+          type: string
+          description: ID of the parent module
+        content:
+          type: string
+          description: Chapter content in Markdown format
+        lab_exercises:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabExercise'
+        duration:
+          type: integer
+          description: Estimated duration in hours
+        objectives:
+          type: array
+          items:
+            type: string
+          description: Learning objectives for the chapter
+
+    LabExercise:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - instructions
+        - expected_outcome
+        - difficulty
+        - estimated_time
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the lab exercise
+        title:
+          type: string
+          description: Title of the lab exercise
+        description:
+          type: string
+          description: Description and goals of the exercise
+        instructions:
+          type: string
+          description: Step-by-step instructions
+        prerequisites:
+          type: array
+          items:
+            type: string
+          description: Software/hardware requirements
+        expected_outcome:
+          type: string
+          description: What the student should achieve
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+          description: Difficulty level of the exercise
+        estimated_time:
+          type: integer
+          description: Time to complete in minutes
+
+    SimulationRunRequest:
+      type: object
+      properties:
+        parameters:
+          type: object
+          description: Simulation parameters
+        environment:
+          type: string
+          description: Simulation environment (gazebo, unity)
+        timeout:
+          type: integer
+          description: Maximum execution time in seconds
+
+    SimulationRunResponse:
+      type: object
+      properties:
+        simulation_id:
+          type: string
+          description: ID of the executed simulation
+        status:
+          type: string
+          enum: [running, completed, failed]
+          description: Status of the simulation
+        results:
+          type: object
+          description: Results of the simulation
+        execution_time:
+          type: number
+          description: Time taken to execute in seconds
